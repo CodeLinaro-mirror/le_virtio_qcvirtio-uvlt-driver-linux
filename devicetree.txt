@@ -1,0 +1,82 @@
+COQOS VIRTIO voltage regulator support module
+---------------------------------------------
+
+COQOS VIRTIO voltage regulator support module provides access to voltage
+regulators from the user space. The driver is intended to be used by
+coqos-virtio-scmi to provide virtualized access to voltage regulators from
+guest VM.
+
+opsy,uvlt
+---------
+
+The module acts as a proxy between kernel and user space by accessing configured
+regulators using consumer regulator API [1].
+
+Additionally, it parses configured regulators' DT nodes to retrieve information
+that may not be available through consumer API but is necessary for SCMI Voltage
+Management protocol, that is:
+
+- min uV: looks for "regulator-min-microvolt" property in a regulator DT node
+- max uV: looks for "regulator-max-microvolt" property in a regulator DT node
+
+If the mentioned properties are missing in the regulator node and consumer API
+doesn't allow retrieving min/max voltage levels (e.g. for continuous voltage
+range regulators), zero will be returned.
+
+The configured regulators then can be accessed through "/dev/uvlt" device
+IOCTLs.
+
+Required properties:
+- compatible: must contain "opsy,uvlt"
+- regulator-names: contains strings identifying configured regulators
+- <name>-supply: phandle to a regulator node identified by name from "regulator-names".
+
+[1] https://docs.kernel.org/power/regulator/consumer.html
+
+Example:
+
+test-voltage {
+    compatible = "opsy,test-voltage";
+    USB3_GDSC_prim_label: USB3_GDSC_prim {
+        regulator-min-microvolt = <1800000>;
+        regulator-max-microvolt = <5000000>;
+    };
+    vdd_label: vdd {
+        regulator-min-microvolt = <1800000>;
+        regulator-max-microvolt = <5000000>;
+    };
+    vdda18_label: vdda18 {
+        regulator-min-microvolt = <1800000>;
+        regulator-max-microvolt = <5000000>;
+    };
+    vdda33_label: vdda33 {
+        regulator-min-microvolt = <1800000>;
+        regulator-max-microvolt = <5000000>;
+    };
+    USB3_GDSC_sec_label: USB3_GDSC_sec {
+        regulator-min-microvolt = <1800000>;
+        regulator-max-microvolt = <5000000>;
+    };
+    core_label: core {
+        regulator-min-microvolt = <1800000>;
+        regulator-max-microvolt = <5000000>;
+    };
+};
+
+coqos_uvlt {
+	compatible = "opsy,uvlt";
+
+	regulator-names = "USB3_GDSC_prim",
+		"vdd",
+		"vdda18",
+		"vdda33",
+		"USB3_GDSC_sec",
+		"core";
+
+	USB3_GDSC_prim-supply = <&USB3_GDSC_prim_label>;
+	vdd-supply = <&vdd_label>;
+	vdda18-supply = <&vdda18_label>;
+	vdda33-supply = <&vdda33_label>;
+	USB3_GDSC_sec-supply = <&USB3_GDSC_sec_label>;
+	core-supply = <&core_label>;
+};
