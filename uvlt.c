@@ -503,9 +503,11 @@ static void __exit uvlt_remove(struct platform_device *pdev)
 #endif
 }
 
-static const struct of_device_id uvlt_dt_match[] = { { .compatible =
-							       "opsy,uvlt" },
-						     {} };
+static const struct of_device_id uvlt_dt_match[] = {
+	{ .compatible = "coqos,uvlt" },
+	{ .compatible = "opsy,uvlt" },
+	{}
+};
 
 static struct platform_driver uvlt_driver = {
 	.driver = {
