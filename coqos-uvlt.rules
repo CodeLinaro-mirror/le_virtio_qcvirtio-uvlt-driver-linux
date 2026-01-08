@@ -13,4 +13,4 @@
 # %% the '%' char itself
 #
 
-KERNEL=="uvlt", SYMLINK="uvlt", TAG+="systemd"
+KERNEL=="uvlt", TAG+="systemd"
