@@ -531,7 +531,7 @@ static int __init uvlt_probe(struct platform_device *pdev)
 #if LINUX_VERSION_CODE < KERNEL_VERSION(6, 11, 0)
 static int __exit uvlt_remove(struct platform_device *pdev)
 #else
-static void __exit uvlt_remove(struct platform_device *pdev)
+static void uvlt_remove(struct platform_device *pdev)
 #endif
 {
 	struct uvlt_device *uvlt_dev = platform_get_drvdata(pdev);
@@ -560,7 +560,11 @@ static struct platform_driver uvlt_driver = {
 		.name = "uvlt",
 		.of_match_table = uvlt_dt_match,
 	},
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 11, 0)
 	.remove = __exit_p(uvlt_remove),
+#else
+	.remove = uvlt_remove,
+#endif
 };
 
 module_platform_driver_probe(uvlt_driver, uvlt_probe);
